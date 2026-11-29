@@ -1,0 +1,88 @@
+import { and, asc, desc, eq } from "drizzle-orm";
+import { getDb, type Db } from "../db/client";
+import { customers, flights, lanes, rfpStatuses, rfps, routeLegs } from "../db/schema";
+import { attachLanes, attachLegs } from "./rfp-query-helper";
+import type { RfpDetail, RfpSummary } from "./types";
+
+const laneSummaryColumns = {
+  id: lanes.id,
+  lineNo: lanes.lineNo,
+  origin: lanes.origin,
+  destination: lanes.destination,
+  tons: lanes.tons,
+  maxTransitDays: lanes.maxTransitDays,
+};
+
+const statusColumns = { code: rfpStatuses.code, label: rfpStatuses.label };
+
+export function listRfpSummaries(): RfpSummary[] {
+  const db = getDb();
+  const rows = db
+    .select({ id: rfps.id, customerId: rfps.customerId, receivedAt: rfps.receivedAt, status: statusColumns })
+    .from(rfps)
+    .innerJoin(rfpStatuses, eq(rfps.status, rfpStatuses.code))
+    .orderBy(desc(rfps.receivedAt), desc(rfps.id))
+    .all();
+  const laneRows = db
+    .select({ rfpId: lanes.rfpId, ...laneSummaryColumns })
+    .from(lanes)
+    .orderBy(asc(lanes.lineNo))
+    .all();
+  return attachLanes(rows, laneRows);
+}
+
+export function getRfpDetail(id: number): RfpDetail | null {
+  const db = getDb();
+  const rfp = selectRfpHeader(db, id);
+  if (!rfp) return null;
+  return { ...rfp, lanes: attachLegs(selectLaneDetails(db, id), selectRouteLegs(db, id)) };
+}
+
+function selectRfpHeader(db: Db, id: number) {
+  return db
+    .select({
+      id: rfps.id,
+      receivedAt: rfps.receivedAt,
+      rawEmail: rfps.rawEmail,
+      sourceFile: rfps.sourceFile,
+      status: statusColumns,
+      customer: { id: customers.id, name: customers.name, email: customers.email },
+    })
+    .from(rfps)
+    .innerJoin(rfpStatuses, eq(rfps.status, rfpStatuses.code))
+    .innerJoin(customers, eq(rfps.customerId, customers.id))
+    .where(eq(rfps.id, id))
+    .get();
+}
+
+function selectLaneDetails(db: Db, rfpId: number) {
+  return db
+    .select({
+      ...laneSummaryColumns,
+      requirements: lanes.requirements,
+      routeStatus: lanes.routeStatus,
+      totalDays: lanes.totalDays,
+    })
+    .from(lanes)
+    .where(eq(lanes.rfpId, rfpId))
+    .orderBy(asc(lanes.lineNo))
+    .all();
+}
+
+function selectRouteLegs(db: Db, rfpId: number) {
+  return db
+    .select({
+      laneId: routeLegs.laneId,
+      position: routeLegs.position,
+      origin: routeLegs.origin,
+      destination: routeLegs.destination,
+      transitDays: flights.transitDays,
+      services: flights.services,
+    })
+    .from(routeLegs)
+    .innerJoin(lanes, eq(routeLegs.laneId, lanes.id))
+    .leftJoin(flights, and(eq(flights.origin, routeLegs.origin), eq(flights.destination, routeLegs.destination)))
+    .where(eq(lanes.rfpId, rfpId))
+    .orderBy(asc(routeLegs.position))
+    .all();
+}

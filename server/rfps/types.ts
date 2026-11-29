@@ -1,3 +1,5 @@
+import type { LaneRequirement, RouteStatus, ServiceCode } from "../db/types";
+
 export type ShipperEmail = {
   text: string;
   fileName: string | null;
@@ -10,4 +12,51 @@ export type NewRfp = {
   tons: number;
   maxTransitDays: number;
   shipperEmail: ShipperEmail;
+};
+
+export type RfpStatus = {
+  code: string;
+  label: string;
+};
+
+export type LaneSummary = {
+  id: number;
+  lineNo: number;
+  origin: string;
+  destination: string;
+  tons: number;
+  maxTransitDays: number;
+};
+
+export type RfpSummary = {
+  id: number;
+  customerId: number;
+  status: RfpStatus;
+  receivedAt: string;
+  lanes: LaneSummary[];
+};
+
+export type RouteLeg = {
+  position: number;
+  origin: string;
+  destination: string;
+  transitDays: number | null;
+  services: ServiceCode[];
+};
+
+export type LaneDetail = LaneSummary & {
+  requirements: LaneRequirement[] | null;
+  routeStatus: RouteStatus | null;
+  totalDays: number | null;
+  legs: RouteLeg[];
+};
+
+export type RfpDetail = {
+  id: number;
+  customer: { id: number; name: string; email: string };
+  status: RfpStatus;
+  receivedAt: string;
+  rawEmail: string | null;
+  sourceFile: string | null;
+  lanes: LaneDetail[];
 };
