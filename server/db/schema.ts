@@ -1,0 +1,118 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  unique,
+} from "drizzle-orm/sqlite-core";
+import type { LaneRequirement, RouteStatus, ServiceCode } from "./types";
+
+const createdAt = () =>
+  text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`);
+
+export const customers = sqliteTable("customers", {
+  id: integer("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  createdAt: createdAt(),
+});
+
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: createdAt(),
+});
+
+export const rfpStatuses = sqliteTable("rfp_statuses", {
+  code: text("code").primaryKey(),
+  label: text("label").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+});
+
+export const rfps = sqliteTable("rfps", {
+  id: integer("id").primaryKey(),
+  customerId: integer("customer_id")
+    .notNull()
+    .references(() => customers.id),
+  status: text("status")
+    .notNull()
+    .default("received")
+    .references(() => rfpStatuses.code),
+  rawEmail: text("raw_email"),
+  sourceFile: text("source_file"),
+  receivedAt: text("received_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const airports = sqliteTable(
+  "airports",
+  {
+    code: text("code").primaryKey(),
+    name: text("name"),
+  },
+  (t) => [check("airports_code_iata", sql`length(${t.code}) = 3`)],
+);
+
+export const lanes = sqliteTable(
+  "lanes",
+  {
+    id: integer("id").primaryKey(),
+    rfpId: integer("rfp_id")
+      .notNull()
+      .references(() => rfps.id),
+    lineNo: integer("line_no").notNull(),
+    origin: text("origin")
+      .notNull()
+      .references(() => airports.code),
+    destination: text("destination")
+      .notNull()
+      .references(() => airports.code),
+    tons: real("tons").notNull(),
+    maxTransitDays: integer("max_transit_days").notNull(),
+    requestText: text("request_text"),
+    requirements: text("requirements", { mode: "json" }).$type<
+      LaneRequirement[]
+    >(),
+    routeStatus: text("route_status").$type<RouteStatus>(),
+    totalDays: integer("total_days"),
+  },
+  (t) => [
+    unique("lanes_rfp_line").on(t.rfpId, t.lineNo),
+    check("lanes_tons_positive", sql`${t.tons} > 0`),
+    check("lanes_max_days_positive", sql`${t.maxTransitDays} > 0`),
+    check("lanes_distinct_airports", sql`${t.origin} <> ${t.destination}`),
+  ],
+);
+
+export const flights = sqliteTable(
+  "flights",
+  {
+    id: integer("id").primaryKey(),
+    origin: text("origin")
+      .notNull()
+      .references(() => airports.code),
+    destination: text("destination")
+      .notNull()
+      .references(() => airports.code),
+    transitDays: integer("transit_days").notNull(),
+    services: text("services", { mode: "json" }).notNull().$type<ServiceCode[]>(),
+  },
+  (t) => [unique("flights_origin_destination").on(t.origin, t.destination)],
+);
+
+export const routeLegs = sqliteTable(
+  "route_legs",
+  {
+    laneId: integer("lane_id")
+      .notNull()
+      .references(() => lanes.id),
+    position: integer("position").notNull(),
+    origin: text("origin").notNull(),
+    destination: text("destination").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.laneId, t.position] })],
+);
