@@ -45,3 +45,7 @@ next-env.d.ts
 
 # drizzle migrations (untracked until the schema is final)
 /server/db/migrations/
+
+# python
+__pycache__/
+/scripts/.venv/
