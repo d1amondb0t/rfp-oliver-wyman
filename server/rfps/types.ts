@@ -1,4 +1,11 @@
-import type { LaneRequirement, RfpStatusCode, RouteStatus, ServiceCode } from "../db/types";
+import type {
+  LaneRequirement,
+  MessageCounterparty,
+  MessageDirection,
+  RfpStatusCode,
+  RouteStatus,
+  ServiceCode,
+} from "../db/types";
 
 export type ShipperEmail = {
   text: string;
@@ -63,6 +70,16 @@ export type LaneDetail = LaneSummary & {
   routeStatus: RouteStatus | null;
   totalDays: number | null;
   legs: RouteLeg[];
+  pricePerTon: number | null;
+};
+
+export type RfpMessage = {
+  id: number;
+  direction: MessageDirection;
+  counterparty: MessageCounterparty;
+  subject: string;
+  body: string;
+  createdAt: string;
 };
 
 export type RfpDetail = {
@@ -73,4 +90,5 @@ export type RfpDetail = {
   rawEmail: string | null;
   sourceFile: string | null;
   lanes: LaneDetail[];
+  messages: RfpMessage[];
 };

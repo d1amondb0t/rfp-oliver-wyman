@@ -7,7 +7,7 @@ let client: Groq | undefined;
 
 export function getGroqClient(): Groq {
   if (!process.env.GROQ_API_KEY) {
-    throw new ApiError(503, "GROQ_API_KEY is not set, so the shipper email cannot be analysed");
+    throw new ApiError(503, "GROQ_API_KEY is not set, so Groq cannot be called");
   }
   client ??= new Groq({ apiKey: process.env.GROQ_API_KEY });
   return client;

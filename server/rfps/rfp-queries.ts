@@ -1,7 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, type Db } from "../db/client";
-import { customers, flights, lanes, rfpStatuses, rfps, routeLegs } from "../db/schema";
-import { attachLanes, attachLegs } from "./rfp-query-helper";
+import { customers, flights, lanePrices, lanes, messages, rfpStatuses, rfps, routeLegs } from "../db/schema";
+import { attachLanes, attachLegsAndPrices } from "./rfp-query-helper";
 import type { RfpDetail, RfpSummary } from "./types";
 
 const laneSummaryColumns = {
@@ -35,7 +35,11 @@ export function getRfpDetail(id: number): RfpDetail | null {
   const db = getDb();
   const rfp = selectRfpHeader(db, id);
   if (!rfp) return null;
-  return { ...rfp, lanes: attachLegs(selectLaneDetails(db, id), selectRouteLegs(db, id)) };
+  return {
+    ...rfp,
+    lanes: attachLegsAndPrices(selectLaneDetails(db, id), selectRouteLegs(db, id), selectLanePrices(db, id)),
+    messages: selectMessages(db, id),
+  };
 }
 
 function selectRfpHeader(db: Db, id: number) {
@@ -84,5 +88,31 @@ function selectRouteLegs(db: Db, rfpId: number) {
     .leftJoin(flights, and(eq(flights.origin, routeLegs.origin), eq(flights.destination, routeLegs.destination)))
     .where(eq(lanes.rfpId, rfpId))
     .orderBy(asc(routeLegs.position))
+    .all();
+}
+
+function selectLanePrices(db: Db, rfpId: number) {
+  return db
+    .select({ laneId: lanePrices.laneId, pricePerTon: lanePrices.pricePerTon })
+    .from(lanePrices)
+    .innerJoin(lanes, eq(lanePrices.laneId, lanes.id))
+    .where(eq(lanes.rfpId, rfpId))
+    .orderBy(asc(lanePrices.id))
+    .all();
+}
+
+function selectMessages(db: Db, rfpId: number) {
+  return db
+    .select({
+      id: messages.id,
+      direction: messages.direction,
+      counterparty: messages.counterparty,
+      subject: messages.subject,
+      body: messages.body,
+      createdAt: messages.createdAt,
+    })
+    .from(messages)
+    .where(eq(messages.rfpId, rfpId))
+    .orderBy(asc(messages.id))
     .all();
 }

@@ -13,6 +13,10 @@ export type RfpStatusCode =
   | "rejected"
   | "needs_review";
 
+export type MessageDirection = "outbound" | "inbound";
+
+export type MessageCounterparty = "pricing_team" | "customer";
+
 export type LaneRequirement = {
   service: ServiceCode;
   evidence: string;

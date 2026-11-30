@@ -8,7 +8,14 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
-import type { LaneRequirement, RfpStatusCode, RouteStatus, ServiceCode } from "./types";
+import type {
+  LaneRequirement,
+  MessageCounterparty,
+  MessageDirection,
+  RfpStatusCode,
+  RouteStatus,
+  ServiceCode,
+} from "./types";
 
 const createdAt = () =>
   text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`);
@@ -116,4 +123,35 @@ export const routeLegs = sqliteTable(
     destination: text("destination").notNull(),
   },
   (t) => [primaryKey({ columns: [t.laneId, t.position] })],
+);
+
+export const messages = sqliteTable("messages", {
+  id: integer("id").primaryKey(),
+  rfpId: integer("rfp_id")
+    .notNull()
+    .references(() => rfps.id),
+  direction: text("direction").$type<MessageDirection>().notNull(),
+  counterparty: text("counterparty").$type<MessageCounterparty>().notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+export const lanePrices = sqliteTable(
+  "lane_prices",
+  {
+    id: integer("id").primaryKey(),
+    laneId: integer("lane_id")
+      .notNull()
+      .references(() => lanes.id),
+    messageId: integer("message_id")
+      .notNull()
+      .references(() => messages.id),
+    pricePerTon: real("price_per_ton").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("lane_prices_lane_message").on(t.laneId, t.messageId),
+    check("lane_prices_positive", sql`${t.pricePerTon} > 0`),
+  ],
 );
