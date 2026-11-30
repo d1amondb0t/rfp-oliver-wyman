@@ -1,3 +1,4 @@
+import type { AuthUser } from "../auth/types";
 import { validationError } from "../http/api-error";
 import type { Parsed } from "../http/types";
 import {
@@ -11,9 +12,9 @@ import type { NewRfp, ShipperEmail } from "./types";
 
 const MAX_EMAIL_FILE_BYTES = 1024 * 1024;
 
-export async function parseNewRfp(form: FormData): Promise<NewRfp> {
+export async function parseNewRfp(form: FormData, user: AuthUser): Promise<NewRfp> {
   const input = collectFields({
-    customerId: parsePositiveInteger(form.get("customerId")),
+    customerId: customerIdFor(user, form),
     origin: parseAirportCode(form.get("origin")),
     destination: parseAirportCode(form.get("destination")),
     tons: parsePositiveNumber(form.get("tons")),
@@ -24,6 +25,11 @@ export async function parseNewRfp(form: FormData): Promise<NewRfp> {
     throw validationError([{ field: "destination", message: "must differ from origin" }]);
   }
   return input;
+}
+
+function customerIdFor(user: AuthUser, form: FormData): Parsed<number> {
+  if (user.customerId !== null) return { ok: true, value: user.customerId };
+  return parsePositiveInteger(form.get("customerId"));
 }
 
 async function parseShipperEmail(raw: FormDataEntryValue | null): Promise<Parsed<ShipperEmail>> {

@@ -15,17 +15,21 @@ const laneSummaryColumns = {
 
 const statusColumns = { code: rfpStatuses.code, label: rfpStatuses.label };
 
-export function listRfpSummaries(): RfpSummary[] {
+export function listRfpSummaries(customerId?: number): RfpSummary[] {
   const db = getDb();
+  const ofCustomer = customerId === undefined ? undefined : eq(rfps.customerId, customerId);
   const rows = db
     .select({ id: rfps.id, customerId: rfps.customerId, receivedAt: rfps.receivedAt, status: statusColumns })
     .from(rfps)
     .innerJoin(rfpStatuses, eq(rfps.status, rfpStatuses.code))
+    .where(ofCustomer)
     .orderBy(desc(rfps.receivedAt), desc(rfps.id))
     .all();
   const laneRows = db
     .select({ rfpId: lanes.rfpId, ...laneSummaryColumns })
     .from(lanes)
+    .innerJoin(rfps, eq(lanes.rfpId, rfps.id))
+    .where(ofCustomer)
     .orderBy(asc(lanes.lineNo))
     .all();
   return attachLanes(rows, laneRows);
@@ -40,6 +44,11 @@ export function getRfpDetail(id: number): RfpDetail | null {
     lanes: attachLegsAndPrices(selectLaneDetails(db, id), selectRouteLegs(db, id), selectLanePrices(db, id)),
     messages: selectMessages(db, id),
   };
+}
+
+export function getCustomerRfpDetail(customerId: number, id: number): RfpDetail | null {
+  const rfp = getRfpDetail(id);
+  return rfp?.customer.id === customerId ? rfp : null;
 }
 
 function selectRfpHeader(db: Db, id: number) {

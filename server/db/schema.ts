@@ -15,6 +15,7 @@ import type {
   RfpStatusCode,
   RouteStatus,
   ServiceCode,
+  UserRole,
 } from "./types";
 
 const createdAt = () =>
@@ -27,12 +28,24 @@ export const customers = sqliteTable("customers", {
   createdAt: createdAt(),
 });
 
-export const users = sqliteTable("users", {
-  id: integer("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
-  createdAt: createdAt(),
-});
+export const users = sqliteTable(
+  "users",
+  {
+    id: integer("id").primaryKey(),
+    email: text("email").notNull().unique(),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    role: text("role").$type<UserRole>().notNull(),
+    customerId: integer("customer_id")
+      .unique()
+      .references(() => customers.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("users_role", sql`${t.role} IN ('admin', 'customer')`),
+    check("users_customer_link", sql`(${t.role} = 'customer') = (${t.customerId} IS NOT NULL)`),
+  ],
+);
 
 export const rfpStatuses = sqliteTable("rfp_statuses", {
   code: text("code").primaryKey(),

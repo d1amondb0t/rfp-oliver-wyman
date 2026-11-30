@@ -1,8 +1,8 @@
 import { validationError } from "./api-error";
 import type { FieldError, Parsed, ParsedValues } from "./types";
 
-const ok = <T>(value: T): Parsed<T> => ({ ok: true, value });
-const fail = (message: string): Parsed<never> => ({ ok: false, message });
+export const ok = <T>(value: T): Parsed<T> => ({ ok: true, value });
+export const fail = (message: string): Parsed<never> => ({ ok: false, message });
 
 export function collectFields<T extends Record<string, Parsed<unknown>>>(
   fields: T,

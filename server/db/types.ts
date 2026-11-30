@@ -13,6 +13,8 @@ export type RfpStatusCode =
   | "rejected"
   | "needs_review";
 
+export type UserRole = "admin" | "customer";
+
 export type MessageDirection = "outbound" | "inbound";
 
 export type MessageCounterparty = "pricing_team" | "customer";

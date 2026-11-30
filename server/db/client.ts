@@ -8,6 +8,8 @@ export type Db = BetterSQLite3Database<typeof schema>;
 
 export type DbWriter = Pick<Db, "insert" | "update">;
 
+export type DbReader = Pick<Db, "select">;
+
 const globalForDb = globalThis as unknown as { db?: Db };
 
 export function databasePath() {
