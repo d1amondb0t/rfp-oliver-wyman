@@ -1,3 +1,4 @@
+import type { ServiceCode } from "../../db/types";
 import type { Flight, Route } from "./types";
 
 export class FlightGraph {
@@ -13,7 +14,7 @@ export class FlightGraph {
     return this.flightsByOrigin.get(airport) ?? [];
   }
 
-  findFastestRoute(origin: string, destination: string): Route | null {
+  findFastestRoute(origin: string, destination: string, requiredServices: ServiceCode[]): Route | null {
     const fastestDays = new Map<string, number>([[origin, 0]]);
     const arrivedBy = new Map<string, Flight>();
     const visited = new Set<string>();
@@ -23,6 +24,7 @@ export class FlightGraph {
       if (airport === destination) return this.buildRoute(arrivedBy, destination);
       visited.add(airport);
       for (const flight of this.flightsFrom(airport)) {
+        if (!this.offersAll(flight, requiredServices)) continue;
         const days = fastestDays.get(airport)! + flight.transitDays;
         if (days < (fastestDays.get(flight.destination) ?? Infinity)) {
           fastestDays.set(flight.destination, days);
@@ -30,6 +32,10 @@ export class FlightGraph {
         }
       }
     }
+  }
+
+  private offersAll(flight: Flight, requiredServices: ServiceCode[]): boolean {
+    return requiredServices.every((code) => flight.services.includes(code));
   }
 
   private closestUnvisited(fastestDays: Map<string, number>, visited: Set<string>): string | undefined {

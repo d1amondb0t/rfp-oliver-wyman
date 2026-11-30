@@ -25,7 +25,8 @@ export async function createRfp(input: NewRfp): Promise<RfpIntakeResult> {
   const { extraction } = outcome;
   saveParsedLane(db, received, toLaneRequirements(extraction, null));
 
-  const route = getFlightGraph().findFastestRoute(input.origin, input.destination);
+  const requiredServices = extraction.services.map(({ code }) => code);
+  const route = getFlightGraph().findFastestRoute(input.origin, input.destination, requiredServices);
   const requirements = toLaneRequirements(extraction, route);
   saveRoutedLane(db, received, route, requirements);
 
