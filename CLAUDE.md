@@ -46,4 +46,6 @@ server/
 
 * Don't add folders under `app/api/`. A new endpoint is a function in the matching `server/services/*-service.ts` file plus one line in the route table in `server/api/router.ts`.
 * Service functions stay thin. All business logic lives in the domain modules in `server/` (`rfps/`, `auth/`, `customers/`).
-* Code in `server/` never runs in the browser. Components under `app/admin/` call it only through `app/api/` or server components.
+* Code in `server/` never runs in the browser. Client components call it only through `app/api/`; server components may import it.
+* Every runtime module in `server/` starts with `import "server-only";`, so importing it from a client component fails the build. Leave it out of `types.ts` files (client code may `import type` from them) and `server/db/schema.ts` (drizzle-kit loads it outside Next).
+* Pages and server components read data only through the `*-access.ts` functions (for example `server/rfps/rfp-access.ts`, `server/customers/customer-access.ts`). Each one checks the login and role itself and redirects otherwise. The `*-queries.ts` functions check nothing: call them only from other `server/` code that has already checked, such as a service or an access function.

@@ -1,3 +1,4 @@
+import "server-only";
 import { ApiError } from "../http/api-error";
 
 export class StructuredOutputError extends ApiError {

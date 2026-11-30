@@ -1,3 +1,4 @@
+import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, type Db } from "../db/client";
 import { customers, flights, lanePrices, lanes, messages, rfpStatuses, rfps, routeLegs } from "../db/schema";
@@ -44,11 +45,6 @@ export function getRfpDetail(id: number): RfpDetail | null {
     lanes: attachLegsAndPrices(selectLaneDetails(db, id), selectRouteLegs(db, id), selectLanePrices(db, id)),
     messages: selectMessages(db, id),
   };
-}
-
-export function getCustomerRfpDetail(customerId: number, id: number): RfpDetail | null {
-  const rfp = getRfpDetail(id);
-  return rfp?.customer.id === customerId ? rfp : null;
 }
 
 function selectRfpHeader(db: Db, id: number) {

@@ -1,3 +1,4 @@
+import "server-only";
 import { validationError } from "./api-error";
 import type { FieldError, Parsed, ParsedValues } from "./types";
 

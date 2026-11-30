@@ -1,3 +1,4 @@
+import "server-only";
 import { collectFields, parseEmail, parseText } from "../http/validation-helper";
 import type { NewCustomer } from "./types";
 

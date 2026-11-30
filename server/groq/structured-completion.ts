@@ -1,3 +1,4 @@
+import "server-only";
 import { attemptStructuredCompletion } from "./structured-completion-helper";
 import { StructuredOutputError } from "./structured-output-error";
 import type { StructuredRequest } from "./types";

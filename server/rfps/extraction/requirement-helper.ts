@@ -1,3 +1,4 @@
+import "server-only";
 import type { LaneRequirement, ServiceCode } from "../../db/types";
 import type { Route } from "../routing/types";
 import type { ServiceExtraction } from "./types";

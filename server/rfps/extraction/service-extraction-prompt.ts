@@ -1,3 +1,5 @@
+import "server-only";
+
 export const SERVICE_EXTRACTION_NAME = "service_extraction";
 
 export const SERVICE_EXTRACTION_SYSTEM_PROMPT = `You extract special handling requirements from air freight shipper emails for an air cargo carrier.

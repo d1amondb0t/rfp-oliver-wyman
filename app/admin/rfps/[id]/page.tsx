@@ -1,9 +1,7 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { requireAdminPage } from "@/server/auth/current-user";
-import { getRfpDetail } from "@/server/rfps/rfp-queries";
+import { getRfpForAdmin } from "@/server/rfps/rfp-access";
 import { LoadingText } from "../../components/loading-text";
 import { RequestPanel } from "../../components/request-panel";
 import { ResponsePanel } from "../../components/response-panel";
@@ -23,12 +21,10 @@ export default function RfpPage({ params }: PageProps<"/admin/rfps/[id]">) {
 }
 
 async function RfpSections({ params }: Pick<PageProps<"/admin/rfps/[id]">, "params">) {
-  await requireAdminPage();
   const { id } = await params;
   const rfpId = Number(id);
   if (!Number.isSafeInteger(rfpId)) notFound();
-  await io();
-  const rfp = getRfpDetail(rfpId);
+  const rfp = await getRfpForAdmin(rfpId);
   if (!rfp) notFound();
   return (
     <>

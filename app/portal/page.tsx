@@ -1,8 +1,6 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireCustomerPage } from "@/server/auth/current-user";
-import { listRfpSummaries } from "@/server/rfps/rfp-queries";
+import { listMyRfps } from "@/server/rfps/rfp-access";
 import { EmptyState } from "../admin/components/empty-state";
 import { LoadingText } from "../admin/components/loading-text";
 import { RfpTable } from "../admin/components/rfp-table";
@@ -30,9 +28,7 @@ export default function PortalPage() {
 }
 
 async function MyRfps() {
-  const user = await requireCustomerPage();
-  await io();
-  const rfps = listRfpSummaries(user.customerId);
+  const rfps = await listMyRfps();
   if (rfps.length === 0) {
     return <EmptyState title="No RFPs yet">Submit your first RFP to get routes and prices for your lanes.</EmptyState>;
   }

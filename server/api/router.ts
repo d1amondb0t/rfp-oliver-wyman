@@ -1,3 +1,4 @@
+import "server-only";
 import { ApiError } from "../http/api-error";
 import * as authService from "../services/auth-service";
 import * as customerService from "../services/customer-service";

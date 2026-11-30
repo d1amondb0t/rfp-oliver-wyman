@@ -1,3 +1,4 @@
+import "server-only";
 import { parseIdParam } from "../api/router-helper";
 import type { RouteParams } from "../api/types";
 import { requireApiAdmin, requireApiUser } from "../auth/current-user";

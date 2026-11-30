@@ -1,3 +1,4 @@
+import "server-only";
 import { getDb } from "../../db/client";
 import { requestStructuredJson } from "../../groq/structured-completion";
 import { ApiError } from "../../http/api-error";

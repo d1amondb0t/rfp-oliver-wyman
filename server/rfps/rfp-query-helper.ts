@@ -1,3 +1,4 @@
+import "server-only";
 import { groupBy } from "../shared/collection-helper";
 import type { ServiceCode } from "../db/types";
 import type { LaneDetail, LaneSummary, RfpSummary, RouteLeg } from "./types";

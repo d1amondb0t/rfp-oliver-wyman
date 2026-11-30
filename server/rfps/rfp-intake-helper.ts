@@ -1,3 +1,4 @@
+import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type { Db, DbWriter } from "../db/client";
 import { lanes, rfps } from "../db/schema";

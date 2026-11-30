@@ -1,3 +1,4 @@
+import "server-only";
 import { ApiError } from "./api-error";
 
 export async function readJson(request: Request): Promise<Record<string, unknown>> {

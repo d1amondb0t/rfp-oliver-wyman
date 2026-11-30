@@ -1,3 +1,5 @@
+import "server-only";
+
 export const PRICING_REPLY_NAME = "pricing_reply";
 
 export const PRICING_REPLY_SYSTEM_PROMPT = `You are a member of the Pricing team at an air cargo carrier. The RFP Response Team emailed you a pricing request, and you are writing the reply.

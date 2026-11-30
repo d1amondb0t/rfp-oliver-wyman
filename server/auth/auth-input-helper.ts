@@ -1,3 +1,4 @@
+import "server-only";
 import type { Parsed } from "../http/types";
 import { collectFields, fail, ok, parseEmail, parseText } from "../http/validation-helper";
 import type { Credentials, NewAdmin, Registration } from "./types";

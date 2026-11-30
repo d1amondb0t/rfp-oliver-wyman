@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 
 const serviceCode = z.enum(["TEMP", "DG", "HV", "FRAG", "OVS"]);

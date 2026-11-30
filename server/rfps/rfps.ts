@@ -1,3 +1,4 @@
+import "server-only";
 import { getDb } from "../db/client";
 import { tryExtractServices } from "./extraction/extract-services";
 import { toLaneRequirements } from "./extraction/requirement-helper";

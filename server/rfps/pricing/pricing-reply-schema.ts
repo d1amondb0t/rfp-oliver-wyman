@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { formatPricePerTon } from "./price-format-helper";
 import type { LanePrice } from "./types";

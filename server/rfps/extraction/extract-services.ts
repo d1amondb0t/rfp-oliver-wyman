@@ -1,3 +1,4 @@
+import "server-only";
 import { requestStructuredJson } from "../../groq/structured-completion";
 import {
   SERVICE_EXTRACTION_JSON_SCHEMA,

@@ -1,3 +1,4 @@
+import "server-only";
 import * as accounts from "../auth/accounts";
 import { assertAdminSetupToken } from "../auth/admin-setup-helper";
 import { parseCredentials, parseNewAdmin, parseRegistration } from "../auth/auth-input-helper";

@@ -1,3 +1,4 @@
+import "server-only";
 import { eq } from "drizzle-orm";
 import type { DbReader } from "../db/client";
 import { customers, users } from "../db/schema";

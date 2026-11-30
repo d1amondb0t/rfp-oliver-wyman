@@ -1,3 +1,4 @@
+import "server-only";
 import { requireApiAdmin } from "../auth/current-user";
 import { parseNewCustomer } from "../customers/customer-input-helper";
 import * as customers from "../customers/customers";

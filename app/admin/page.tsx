@@ -1,7 +1,5 @@
-import { io } from "next/cache";
 import { Suspense } from "react";
-import { requireAdminPage } from "@/server/auth/current-user";
-import { listCustomersWithRfps } from "@/server/customers/customer-queries";
+import { listCustomersForAdmin } from "@/server/customers/customer-access";
 import { CustomerList } from "./components/customer-list";
 import { LoadingText } from "./components/loading-text";
 
@@ -20,7 +18,5 @@ export default function AdminPage() {
 }
 
 async function Customers() {
-  await requireAdminPage();
-  await io();
-  return <CustomerList customers={listCustomersWithRfps()} />;
+  return <CustomerList customers={await listCustomersForAdmin()} />;
 }

@@ -1,3 +1,4 @@
+import "server-only";
 import { getDb } from "../../db/client";
 import { flights } from "../../db/schema";
 import { FlightGraph } from "./flight-graph";

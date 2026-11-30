@@ -1,3 +1,4 @@
+import "server-only";
 import type { LaneDetail, RfpDetail } from "../types";
 import { formatAirportSequence, formatPricePerTon } from "./price-format-helper";
 import { fulfilledServices, unfulfilledServices } from "./price-formula-helper";

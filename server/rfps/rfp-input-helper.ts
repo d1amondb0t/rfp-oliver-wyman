@@ -1,3 +1,4 @@
+import "server-only";
 import type { AuthUser } from "../auth/types";
 import { validationError } from "../http/api-error";
 import type { Parsed } from "../http/types";

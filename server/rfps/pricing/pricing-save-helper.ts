@@ -1,3 +1,4 @@
+import "server-only";
 import type { Db } from "../../db/client";
 import { lanePrices, messages } from "../../db/schema";
 import { setRfpStatus } from "../rfp-intake-helper";

@@ -1,9 +1,7 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { requireCustomerPage } from "@/server/auth/current-user";
-import { getCustomerRfpDetail } from "@/server/rfps/rfp-queries";
+import { getMyRfp } from "@/server/rfps/rfp-access";
 import { LoadingText } from "../../../admin/components/loading-text";
 import { RequestPanel } from "../../../admin/components/request-panel";
 import { RoutePanel } from "../../../admin/components/route-panel";
@@ -23,12 +21,10 @@ export default function CustomerRfpPage({ params }: PageProps<"/portal/rfps/[id]
 }
 
 async function RfpSections({ params }: Pick<PageProps<"/portal/rfps/[id]">, "params">) {
-  const user = await requireCustomerPage();
   const { id } = await params;
   const rfpId = Number(id);
   if (!Number.isSafeInteger(rfpId)) notFound();
-  await io();
-  const rfp = getCustomerRfpDetail(user.customerId, rfpId);
+  const rfp = await getMyRfp(rfpId);
   if (!rfp) notFound();
   return (
     <>

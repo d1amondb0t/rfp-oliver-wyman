@@ -1,3 +1,4 @@
+import "server-only";
 import type { ServiceCode } from "../../db/types";
 import type { LaneDetail } from "../types";
 

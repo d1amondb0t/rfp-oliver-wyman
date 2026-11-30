@@ -1,8 +1,6 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
-import { listAirports } from "@/server/airports/airport-queries";
-import { requireCustomerPage } from "@/server/auth/current-user";
+import { listAirportsForCustomer } from "@/server/airports/airport-access";
 import { LoadingText } from "../../../admin/components/loading-text";
 import { NewRfpForm } from "../../components/new-rfp-form";
 
@@ -25,7 +23,5 @@ export default function NewRfpPage() {
 }
 
 async function Form() {
-  await requireCustomerPage();
-  await io();
-  return <NewRfpForm airports={listAirports()} />;
+  return <NewRfpForm airports={await listAirportsForCustomer()} />;
 }

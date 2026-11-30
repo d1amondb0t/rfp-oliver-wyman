@@ -1,3 +1,4 @@
+import "server-only";
 import { BadRequestError } from "groq-sdk";
 import type { ZodType } from "zod";
 import { getGroqClient, groqModel } from "./groq-client";
