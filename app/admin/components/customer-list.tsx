@@ -30,7 +30,7 @@ function CustomerCard({ customer }: { customer: CustomerWithRfps }) {
         </p>
       </header>
       <div className="overflow-x-auto px-2 py-2">
-        <RfpTable rfps={customer.rfps} />
+        <RfpTable rfps={customer.rfps} basePath="/admin/rfps" />
       </div>
     </section>
   );

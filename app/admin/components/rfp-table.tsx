@@ -7,7 +7,7 @@ import { RfpStatusBadge } from "./rfp-status-badge";
 
 const headers = ["RFP", "Received", "Status", "Lane", "Tons", "Max transit"];
 
-export function RfpTable({ rfps }: { rfps: RfpSummary[] }) {
+export function RfpTable({ rfps, basePath }: { rfps: RfpSummary[]; basePath: string }) {
   if (rfps.length === 0) return <EmptyState title="No RFPs from this customer yet" />;
   return (
     <table className="w-full text-left text-sm">
@@ -21,20 +21,20 @@ export function RfpTable({ rfps }: { rfps: RfpSummary[] }) {
         </tr>
       </thead>
       {rfps.map((rfp) => (
-        <RfpRows key={rfp.id} rfp={rfp} />
+        <RfpRows key={rfp.id} rfp={rfp} basePath={basePath} />
       ))}
     </table>
   );
 }
 
-function RfpRows({ rfp }: { rfp: RfpSummary }) {
+function RfpRows({ rfp, basePath }: { rfp: RfpSummary; basePath: string }) {
   const rowSpan = Math.max(rfp.lanes.length, 1);
   const [first, ...rest] = rfp.lanes;
   return (
     <tbody className="border-b border-zinc-100 last:border-0">
       <tr className="align-top">
         <td rowSpan={rowSpan} className="px-3 py-2">
-          <Link href={`/admin/rfps/${rfp.id}`} className="font-medium text-sky-700 hover:underline">
+          <Link href={`${basePath}/${rfp.id}`} className="font-medium text-sky-700 hover:underline">
             #{rfp.id}
           </Link>
         </td>
