@@ -29,14 +29,21 @@ app/
   admin/
     page.tsx            the admin board (RFP Response Team dashboard)
     components/         the board's widgets (lane table, decision queue, outbox/inbox, orchestration panel)
+  portal/               the customer portal: own RFP list, new RFP form, RFP detail
+  (auth)/               login and register pages
+  components/           components shared by admin, portal and auth pages
   api/
-    rfps/               route handlers only: parse the request, call into server/, return the response
+    [...path]/route.ts  the only API route file: hands every /api request to server/api/router.ts
 server/
+  api/                  router.ts holds the route table (method + path -> service function) and dispatches
+  services/             one file per area (auth-service.ts, rfp-service.ts, ...): parse the request, check the role, call the logic, return the Response
+  auth/                 accounts, password hashing, signed login cookie, current-user guards
   rfps/                 handling of RFPs submitted by clients
     routing/            flight graph built from the Transit Table; finds the flights for each lane
     extraction/         reads the raw shipper email text and classifies requested services via the LLM (Groq), with a keyword fallback
   db/                   SQLite schema, migrations, seed and queries
 ```
 
-* Route handlers in `app/api/` stay thin. All business logic lives in `server/`.
+* Don't add folders under `app/api/`. A new endpoint is a function in the matching `server/services/*-service.ts` file plus one line in the route table in `server/api/router.ts`.
+* Service functions stay thin. All business logic lives in the domain modules in `server/` (`rfps/`, `auth/`, `customers/`).
 * Code in `server/` never runs in the browser. Components under `app/admin/` call it only through `app/api/` or server components.

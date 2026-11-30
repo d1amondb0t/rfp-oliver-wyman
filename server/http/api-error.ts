@@ -20,16 +20,3 @@ export class ApiError extends Error {
 export function validationError(errors: FieldError[]) {
   return new ApiError(400, "Invalid request", errors);
 }
-
-export function withApiErrors<Args extends unknown[]>(
-  handler: (...args: Args) => Promise<Response>,
-) {
-  return async (...args: Args) => {
-    try {
-      return await handler(...args);
-    } catch (error) {
-      if (error instanceof ApiError) return error.toResponse();
-      throw error;
-    }
-  };
-}
