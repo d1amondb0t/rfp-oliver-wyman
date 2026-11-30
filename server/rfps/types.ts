@@ -1,4 +1,4 @@
-import type { LaneRequirement, RouteStatus, ServiceCode } from "../db/types";
+import type { LaneRequirement, RfpStatusCode, RouteStatus, ServiceCode } from "../db/types";
 
 export type ShipperEmail = {
   text: string;
@@ -12,6 +12,20 @@ export type NewRfp = {
   tons: number;
   maxTransitDays: number;
   shipperEmail: ShipperEmail;
+};
+
+export type ReceivedRfp = {
+  rfpId: number;
+  laneId: number;
+};
+
+export type RfpIntakeResult = {
+  rfpId: number;
+  status: RfpStatusCode;
+  requirements: LaneRequirement[];
+  unsupportedRequests: string[];
+  needsReview: boolean;
+  reviewReason: string;
 };
 
 export type RfpStatus = {

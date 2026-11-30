@@ -10,6 +10,7 @@ const rfpStatusTones: Record<string, BadgeTone> = {
   quote_sent: "info",
   accepted: "success",
   rejected: "danger",
+  needs_review: "danger",
 };
 
 const routeStatuses: Record<RouteStatus, { label: string; tone: BadgeTone }> = {

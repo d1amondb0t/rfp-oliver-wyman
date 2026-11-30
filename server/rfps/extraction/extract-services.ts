@@ -5,7 +5,17 @@ import {
   SERVICE_EXTRACTION_SYSTEM_PROMPT,
 } from "./service-extraction-prompt";
 import { serviceExtractionValidator } from "./service-extraction-schema";
-import type { ServiceExtraction } from "./types";
+import type { ExtractionOutcome, ServiceExtraction } from "./types";
+
+export async function tryExtractServices(shipperEmail: string): Promise<ExtractionOutcome> {
+  try {
+    return { ok: true, extraction: await extractServices(shipperEmail) };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`[extraction] service extraction failed: ${reason}`);
+    return { ok: false, reason };
+  }
+}
 
 export function extractServices(shipperEmail: string): Promise<ServiceExtraction> {
   return requestStructuredJson({

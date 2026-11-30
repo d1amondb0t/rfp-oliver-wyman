@@ -8,7 +8,7 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
-import type { LaneRequirement, RouteStatus, ServiceCode } from "./types";
+import type { LaneRequirement, RfpStatusCode, RouteStatus, ServiceCode } from "./types";
 
 const createdAt = () =>
   text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`);
@@ -39,6 +39,7 @@ export const rfps = sqliteTable("rfps", {
     .notNull()
     .references(() => customers.id),
   status: text("status")
+    .$type<RfpStatusCode>()
     .notNull()
     .default("received")
     .references(() => rfpStatuses.code),
