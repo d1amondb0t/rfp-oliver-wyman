@@ -33,7 +33,7 @@ async function RfpSections({ params }: Pick<PageProps<"/admin/rfps/[id]">, "para
       <h1 className="mt-2 mb-6 text-2xl font-semibold">RFP #{rfp.id}</h1>
       <div className="space-y-6">
         <RequestPanel rfp={rfp} />
-        <ResponsePanel response={null} />
+        <ResponsePanel rfp={rfp} />
         <RoutePanel lanes={rfp.lanes} />
       </div>
     </>

@@ -22,6 +22,12 @@ export function formatTons(tons: number) {
   return `${tons.toLocaleString("en-GB", { maximumFractionDigits: 1 })} t`;
 }
 
+const usdFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+export function formatUsd(amount: number) {
+  return usdFormat.format(amount);
+}
+
 export function formatDays(days: number) {
   return days === 1 ? "1 day" : `${days} days`;
 }

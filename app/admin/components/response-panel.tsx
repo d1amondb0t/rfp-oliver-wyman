@@ -1,30 +1,41 @@
+import type { RfpDetail } from "@/server/rfps/types";
+import { EmailMessage } from "./email-message";
 import { EmptyState } from "./empty-state";
-import { formatTimestamp } from "./format-helper";
 import { Panel } from "./panel";
-import { StatusBadge } from "./status-badge";
-import type { QuoteEmail } from "./types";
+import { PriceTable } from "./price-table";
+import { PricingRequestButton } from "./pricing-request-button";
 
-export function ResponsePanel({ response }: { response: QuoteEmail | null }) {
+export function ResponsePanel({ rfp }: { rfp: RfpDetail }) {
   return (
-    <Panel
-      title="Automatic response"
-      aside={response && <StatusBadge label={`Drafted ${formatTimestamp(response.draftedAt)}`} tone="info" />}
-    >
-      {response ? (
-        <div className="space-y-3 text-sm">
-          <p>
-            <span className="text-zinc-500">Subject: </span>
-            <span className="font-medium text-zinc-900">{response.subject}</span>
-          </p>
-          <pre className="rounded-md bg-zinc-50 p-4 font-sans whitespace-pre-wrap text-zinc-800 ring-1 ring-zinc-200">
-            {response.body}
-          </pre>
+    <Panel title="Automatic response">
+      {rfp.messages.length > 0 ? (
+        <div className="space-y-4">
+          <PriceTable lanes={rfp.lanes} />
+          {rfp.messages.map((message) => (
+            <EmailMessage key={message.id} message={message} />
+          ))}
         </div>
       ) : (
-        <EmptyState title="Quote email not generated yet">
-          It is drafted once the lanes are routed and priced, then waits here for review.
-        </EmptyState>
+        <NoPricingYet rfp={rfp} />
       )}
     </Panel>
+  );
+}
+
+function NoPricingYet({ rfp }: { rfp: RfpDetail }) {
+  if (rfp.status.code !== "awaiting_pricing") {
+    return (
+      <EmptyState title="Pricing not requested yet">
+        The Pricing team can be asked once the lanes are routed and the RFP is awaiting pricing.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <EmptyState title="Pricing not requested yet">
+        Sending the request emails the routed lanes to the Pricing team. Their reply appears here.
+      </EmptyState>
+      <PricingRequestButton rfpId={rfp.id} />
+    </div>
   );
 }
