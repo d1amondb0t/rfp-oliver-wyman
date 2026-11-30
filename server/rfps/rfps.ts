@@ -1,6 +1,8 @@
 import { getDb } from "../db/client";
 import { lanes, rfps } from "../db/schema";
 import { assertReferencesExist } from "./rfp-reference-helper";
+import { getFlightGraph } from "./routing/flight-graph-store";
+import { saveRoute } from "./routing/save-route";
 import type { NewRfp } from "./types";
 
 export function createRfp(input: NewRfp) {
@@ -16,7 +18,8 @@ export function createRfp(input: NewRfp) {
       })
       .returning({ id: rfps.id, status: rfps.status })
       .get();
-    tx.insert(lanes)
+    const lane = tx
+      .insert(lanes)
       .values({
         rfpId: rfp.id,
         lineNo: 1,
@@ -26,7 +29,10 @@ export function createRfp(input: NewRfp) {
         maxTransitDays: input.maxTransitDays,
         requestText: input.shipperEmail.text,
       })
-      .run();
+      .returning({ id: lanes.id, origin: lanes.origin, destination: lanes.destination })
+      .get();
+    const route = getFlightGraph().findFastestRoute(lane.origin, lane.destination);
+    saveRoute(tx, lane.id, route);
     return { rfpId: rfp.id, status: rfp.status };
   });
 }

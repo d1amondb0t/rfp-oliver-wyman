@@ -6,6 +6,8 @@ import * as schema from "./schema";
 
 export type Db = BetterSQLite3Database<typeof schema>;
 
+export type DbWriter = Pick<Db, "insert" | "update">;
+
 const globalForDb = globalThis as unknown as { db?: Db };
 
 export function databasePath() {
