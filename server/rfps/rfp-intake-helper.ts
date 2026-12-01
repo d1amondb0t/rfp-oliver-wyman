@@ -2,7 +2,7 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type { Db, DbWriter } from "../db/client";
 import { lanes, rfps } from "../db/schema";
-import type { LaneRequirement, RfpStatusCode } from "../db/types";
+import type { LaneRequirement, RfpStatusCode, RouteStatus } from "../db/types";
 import { saveRoute } from "./routing/save-route";
 import type { Route } from "./routing/types";
 import type { NewRfp, ReceivedRfp, RfpIntakeResult } from "./types";
@@ -42,9 +42,15 @@ export function saveParsedLane(db: Db, received: ReceivedRfp, requirements: Lane
   });
 }
 
-export function saveRoutedLane(db: Db, received: ReceivedRfp, route: Route | null, requirements: LaneRequirement[]) {
+export function saveRoutedLane(
+  db: Db,
+  received: ReceivedRfp,
+  route: Route | null,
+  requirements: LaneRequirement[],
+  routeStatus: RouteStatus,
+) {
   db.transaction((tx) => {
-    saveRoute(tx, received.laneId, route);
+    saveRoute(tx, received.laneId, route, routeStatus);
     updateRequirements(tx, received.laneId, requirements);
     setRfpStatus(tx, received.rfpId, "routed");
   });

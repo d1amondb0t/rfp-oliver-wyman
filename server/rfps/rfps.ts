@@ -11,6 +11,7 @@ import {
 } from "./rfp-intake-helper";
 import { assertReferencesExist } from "./rfp-reference-helper";
 import { getFlightGraph } from "./routing/flight-graph-store";
+import { routeStatusFor } from "./routing/route-status-helper";
 import type { NewRfp, RfpIntakeResult } from "./types";
 
 export async function createRfp(input: NewRfp): Promise<RfpIntakeResult> {
@@ -27,9 +28,9 @@ export async function createRfp(input: NewRfp): Promise<RfpIntakeResult> {
   saveParsedLane(db, received, toLaneRequirements(extraction, null));
 
   const requiredServices = extraction.services.map(({ code }) => code);
-  const route = getFlightGraph().findFastestRoute(input.origin, input.destination, requiredServices);
+  const route = getFlightGraph().findRouteForLane(input.origin, input.destination, requiredServices);
   const requirements = toLaneRequirements(extraction, route);
-  saveRoutedLane(db, received, route, requirements);
+  saveRoutedLane(db, received, route, requirements, routeStatusFor(route, requirements, input.maxTransitDays));
 
   setRfpStatus(db, received.rfpId, "awaiting_pricing");
   return {

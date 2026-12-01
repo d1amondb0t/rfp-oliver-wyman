@@ -115,6 +115,7 @@ Everything else is deterministic code: routing, feasibility, DB writes, workflow
 - `route_status`: `full | late | missing_services | unreachable`.
 - A requirement's `fulfilled` = every leg's flight offers it.
 - Only the **chosen** route is persisted (one route per lane). If we later want to keep the alternatives, add a `route_options` table between `lanes` and `route_legs`.
+- **As built:** no human trade-off step yet. Routing takes the compliant fastest path; if there is none, it falls back to the fastest path ignoring services (`missing_services`). A compliant path over the deadline is kept as `late`. The quote lists unmet services and the price leaves out their surcharges.
 
 ---
 

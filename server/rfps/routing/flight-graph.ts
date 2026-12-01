@@ -15,6 +15,12 @@ export class FlightGraph {
     return this.flightsByOrigin.get(airport) ?? [];
   }
 
+  findRouteForLane(origin: string, destination: string, requiredServices: ServiceCode[]): Route | null {
+    return (
+      this.findFastestRoute(origin, destination, requiredServices) ?? this.findFastestRoute(origin, destination, [])
+    );
+  }
+
   findFastestRoute(origin: string, destination: string, requiredServices: ServiceCode[]): Route | null {
     const fastestDays = new Map<string, number>([[origin, 0]]);
     const arrivedBy = new Map<string, Flight>();

@@ -252,7 +252,7 @@ sequenceDiagram
         S->>LLM: Classify the email into the 5 services
         LLM-->>S: TEMP, DG, HV, FRAG, OVS + evidence
         S->>DB: Save requirements (parsed)
-        S->>S: Find the fastest route that offers those services
+        S->>S: Find the fastest route that offers those services, else the fastest route at all
         S->>DB: Save route legs (routed, then awaiting pricing)
         S-->>C: RFP created
     end
@@ -277,6 +277,15 @@ The 5 service categories the LLM classifies requirements into:
 | `OVS` | Oversized cargo |
 
 If the LLM call fails after 3 attempts, the RFP is saved as **Needs human review** instead of being routed.
+
+A service counts as met only if every flight on the route offers it. Routing picks the fastest route (fewest transit days) whose flights all offer the requested services. If no such route exists, it falls back to the fastest route ignoring services, and the services it can't offer are marked as not met in the quote and left out of the price. Each lane gets a route status:
+
+| Route status | Meaning |
+|---|---|
+| `full` | Every requested service is met and the route is within the maximum transit days |
+| `late` | Every requested service is met, but the route takes longer than the maximum |
+| `missing_services` | The fastest route doesn't offer every requested service on every flight |
+| `unreachable` | No sequence of flights connects the origin to the destination |
 
 ### Admin (RFP Response Team)
 
