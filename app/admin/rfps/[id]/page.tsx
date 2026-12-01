@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getRfpForAdmin } from "@/server/rfps/rfp-access";
 import { LoadingText } from "../../components/loading-text";
+import { QuotePanel } from "../../components/quote-panel";
 import { RequestPanel } from "../../components/request-panel";
 import { ResponsePanel } from "../../components/response-panel";
 import { RoutePanel } from "../../components/route-panel";
@@ -32,6 +33,7 @@ async function RfpSections({ params }: Pick<PageProps<"/admin/rfps/[id]">, "para
       <div className="space-y-6">
         <RequestPanel rfp={rfp} />
         <ResponsePanel rfp={rfp} />
+        <QuotePanel rfp={rfp} />
         <RoutePanel lanes={rfp.lanes} />
       </div>
     </>

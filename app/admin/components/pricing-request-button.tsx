@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-export function PricingRequestButton({ rfpId }: { rfpId: number }) {
+export function PricingRequestButton({ rfpId, label = "Send pricing request" }: { rfpId: number; label?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -31,7 +31,7 @@ export function PricingRequestButton({ rfpId }: { rfpId: number }) {
         disabled={busy}
         className="rounded-md bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:cursor-wait disabled:opacity-60"
       >
-        {busy ? "Waiting for the Pricing team…" : "Send pricing request"}
+        {busy ? "Waiting for the Pricing team…" : label}
       </button>
       {error && <p className="text-sm text-red-700">{error}</p>}
     </div>

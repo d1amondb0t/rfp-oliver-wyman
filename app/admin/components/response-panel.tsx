@@ -6,14 +6,18 @@ import { PriceTable } from "./price-table";
 import { PricingRequestButton } from "./pricing-request-button";
 
 export function ResponsePanel({ rfp }: { rfp: RfpDetail }) {
+  const pricingMessages = rfp.messages.filter((message) => message.counterparty === "pricing_team");
   return (
-    <Panel title="Automatic response">
-      {rfp.messages.length > 0 ? (
+    <Panel title="Pricing team">
+      {pricingMessages.length > 0 ? (
         <div className="space-y-4">
           <PriceTable lanes={rfp.lanes} />
-          {rfp.messages.map((message) => (
+          {pricingMessages.map((message) => (
             <EmailMessage key={message.id} message={message} />
           ))}
+          {rfp.status.code === "priced" && (
+            <p className="text-sm text-zinc-600">Edit and send the quote in “Quote to customer” below.</p>
+          )}
         </div>
       ) : (
         <NoPricingYet rfp={rfp} />

@@ -6,7 +6,7 @@ const rfpStatusTones: Record<string, BadgeTone> = {
   parsed: "info",
   routed: "info",
   awaiting_pricing: "warning",
-  priced: "info",
+  priced: "warning",
   quote_sent: "info",
   accepted: "success",
   rejected: "danger",
