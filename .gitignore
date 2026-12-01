@@ -43,9 +43,6 @@ next-env.d.ts
 # sqlite database
 /data/
 
-# drizzle migrations (untracked until the schema is final)
-/server/db/migrations/
-
 # python
 __pycache__/
 /scripts/.venv/

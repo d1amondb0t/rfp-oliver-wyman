@@ -168,3 +168,41 @@ export const lanePrices = sqliteTable(
     check("lane_prices_positive", sql`${t.pricePerTon} > 0`),
   ],
 );
+
+export const legPrices = sqliteTable(
+  "leg_prices",
+  {
+    id: integer("id").primaryKey(),
+    laneId: integer("lane_id")
+      .notNull()
+      .references(() => lanes.id),
+    position: integer("position").notNull(),
+    messageId: integer("message_id")
+      .notNull()
+      .references(() => messages.id),
+    pricePerTon: real("price_per_ton").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("leg_prices_lane_position_message").on(t.laneId, t.position, t.messageId),
+    check("leg_prices_positive", sql`${t.pricePerTon} > 0`),
+  ],
+);
+
+export const quotes = sqliteTable(
+  "quotes",
+  {
+    id: integer("id").primaryKey(),
+    rfpId: integer("rfp_id")
+      .notNull()
+      .unique()
+      .references(() => rfps.id),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    totalPrice: real("total_price").notNull(),
+    sentMessageId: integer("sent_message_id").references(() => messages.id),
+    createdAt: createdAt(),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [check("quotes_total_positive", sql`${t.totalPrice} > 0`)],
+);
