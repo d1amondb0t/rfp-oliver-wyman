@@ -63,6 +63,7 @@ export type RouteLeg = {
   destination: string;
   transitDays: number | null;
   services: ServiceCode[];
+  pricePerTon: number | null;
 };
 
 export type LaneDetail = LaneSummary & {
@@ -82,6 +83,22 @@ export type RfpMessage = {
   createdAt: string;
 };
 
+export type Quote = {
+  id: number;
+  subject: string;
+  body: string;
+  totalPrice: number;
+  sentMessageId: number | null;
+  updatedAt: string;
+};
+
+export type QuoteDecision = "accept" | "reject";
+
+export type QuoteResponse = {
+  decision: QuoteDecision;
+  comment: string | null;
+};
+
 export type RfpDetail = {
   id: number;
   customer: { id: number; name: string; email: string };
@@ -91,4 +108,5 @@ export type RfpDetail = {
   sourceFile: string | null;
   lanes: LaneDetail[];
   messages: RfpMessage[];
+  quote: Quote | null;
 };

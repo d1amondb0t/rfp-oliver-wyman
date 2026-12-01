@@ -1,7 +1,18 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, type Db } from "../db/client";
-import { customers, flights, lanePrices, lanes, messages, rfpStatuses, rfps, routeLegs } from "../db/schema";
+import {
+  customers,
+  flights,
+  lanePrices,
+  lanes,
+  legPrices,
+  messages,
+  quotes,
+  rfpStatuses,
+  rfps,
+  routeLegs,
+} from "../db/schema";
 import { attachLanes, attachLegsAndPrices } from "./rfp-query-helper";
 import type { RfpDetail, RfpSummary } from "./types";
 
@@ -42,8 +53,14 @@ export function getRfpDetail(id: number): RfpDetail | null {
   if (!rfp) return null;
   return {
     ...rfp,
-    lanes: attachLegsAndPrices(selectLaneDetails(db, id), selectRouteLegs(db, id), selectLanePrices(db, id)),
+    lanes: attachLegsAndPrices(
+      selectLaneDetails(db, id),
+      selectRouteLegs(db, id),
+      selectLanePrices(db, id),
+      selectLegPrices(db, id),
+    ),
     messages: selectMessages(db, id),
+    quote: selectQuote(db, id) ?? null,
   };
 }
 
@@ -104,6 +121,31 @@ function selectLanePrices(db: Db, rfpId: number) {
     .where(eq(lanes.rfpId, rfpId))
     .orderBy(asc(lanePrices.id))
     .all();
+}
+
+function selectLegPrices(db: Db, rfpId: number) {
+  return db
+    .select({ laneId: legPrices.laneId, position: legPrices.position, pricePerTon: legPrices.pricePerTon })
+    .from(legPrices)
+    .innerJoin(lanes, eq(legPrices.laneId, lanes.id))
+    .where(eq(lanes.rfpId, rfpId))
+    .orderBy(asc(legPrices.id))
+    .all();
+}
+
+function selectQuote(db: Db, rfpId: number) {
+  return db
+    .select({
+      id: quotes.id,
+      subject: quotes.subject,
+      body: quotes.body,
+      totalPrice: quotes.totalPrice,
+      sentMessageId: quotes.sentMessageId,
+      updatedAt: quotes.updatedAt,
+    })
+    .from(quotes)
+    .where(eq(quotes.rfpId, rfpId))
+    .get();
 }
 
 function selectMessages(db: Db, rfpId: number) {
