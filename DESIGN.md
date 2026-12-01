@@ -239,7 +239,7 @@ Design notes:
 | `leg_prices` | **built.** Price per ton for each leg (`lane_id`, `position`) of the route, linked to the pricing message |
 | `quotes` | **built.** One quote per RFP: editable subject/body draft, total price, `sent_message_id` once sent. The customer's decision is the RFP status. Versioning for counter-offers is still open |
 | `meetings` | kickoff meeting created on acceptance |
-| `agent_events` | step log feeding the orchestration panel |
+| `agent_events` | step log feeding the orchestration panel. **Partly built as `llm_calls`:** one row per Groq request (RFP, call type, prompts, output, error), shown at `/admin/llm-calls`. Non-LLM steps are not logged |
 | `lanes.needs_review` / `lanes.decision` (columns) | flag uncertain extractions; store the human's trade-off choice (fastest / compliant_late / decline) |
 
 ---

@@ -102,6 +102,7 @@ erDiagram
     messages ||--o{ leg_prices : "price quoted in"
     rfps ||--o| quotes : "answered by"
     messages |o--o| quotes : "sent as"
+    rfps ||--o{ llm_calls : "LLM requests for"
 
     customers {
         int id PK
@@ -187,6 +188,16 @@ erDiagram
         real total_price
         int sent_message_id FK "null while a draft"
     }
+    llm_calls {
+        int id PK
+        int rfp_id FK
+        text call_type "service_extraction | pricing_reply"
+        text system_prompt
+        text user_prompt
+        text output "null if Groq returned nothing"
+        text error "null if the output was valid"
+        text created_at
+    }
 ```
 
 How the tables fit together:
@@ -196,6 +207,7 @@ How the tables fit together:
 - **RFP.** An `rfps` row belongs to a customer and holds the raw shipper email. Its `lanes` say what to move (origin, destination, tons, maximum transit days) and which services the email asks for. `route_legs` is the chosen route for a lane, one row per flight, in order.
 - **Pricing.** `messages` is the RFP's email thread with the Pricing team and the customer. `lane_prices` and `leg_prices` are the prices per ton quoted in a Pricing team message.
 - **Quote.** `quotes` is the single answer to the customer for an RFP. It's a draft until it's sent, when `sent_message_id` points at the outbound message.
+- **LLM log.** `llm_calls` has one row per request sent to Groq: which RFP it was for, the call type (`service_extraction` classifies the shipper's email, `pricing_reply` writes the Pricing team's reply), the prompts sent and the output returned. A retry is its own row, and `error` says why an attempt was rejected. Admins see it at `/admin/llm-calls` (the **LLM calls** link in the header), with the customer for each RFP.
 
 An RFP moves through these statuses (`rfp_statuses`):
 
