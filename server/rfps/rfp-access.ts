@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminPage, requireCustomerPage } from "../auth/current-user";
+import { toCustomerView } from "./customer-view-helper";
 import { getRfpDetail, listRfpSummaries } from "./rfp-queries";
 import type { RfpDetail, RfpSummary } from "./types";
 
@@ -16,5 +17,5 @@ export async function listMyRfps(): Promise<RfpSummary[]> {
 export async function getMyRfp(id: number): Promise<RfpDetail | null> {
   const user = await requireCustomerPage();
   const rfp = getRfpDetail(id);
-  return rfp?.customer.id === user.customerId ? rfp : null;
+  return rfp?.customer.id === user.customerId ? toCustomerView(rfp) : null;
 }
