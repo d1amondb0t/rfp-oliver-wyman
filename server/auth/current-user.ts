@@ -26,6 +26,14 @@ export async function requireApiAdmin(): Promise<AuthUser> {
   return user;
 }
 
+export async function requireApiCustomer(): Promise<CustomerUser> {
+  const user = await requireApiUser();
+  if (user.role !== "customer" || user.customerId === null) {
+    throw new ApiError(403, "Only the customer who sent the RFP can do this");
+  }
+  return user as CustomerUser;
+}
+
 export async function requireAdminPage(): Promise<AuthUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

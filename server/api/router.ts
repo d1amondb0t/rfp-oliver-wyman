@@ -14,6 +14,9 @@ const routes: ApiRoute[] = [
   { method: "POST", path: "/customers", handler: customerService.createCustomer },
   { method: "POST", path: "/rfps", handler: rfpService.submitRfp },
   { method: "POST", path: "/rfps/:id/pricing", handler: rfpService.requestPricing },
+  { method: "POST", path: "/rfps/:id/quote", handler: rfpService.saveQuoteDraft },
+  { method: "POST", path: "/rfps/:id/quote/send", handler: rfpService.sendQuote },
+  { method: "POST", path: "/rfps/:id/quote/response", handler: rfpService.respondToQuote },
 ];
 
 export async function handleApiRequest(request: Request, segments: string[]): Promise<Response> {
