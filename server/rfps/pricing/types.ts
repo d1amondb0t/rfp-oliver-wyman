@@ -9,12 +9,27 @@ export type EmailDraft = {
 
 export type PricingReply = z.infer<typeof pricingReplyShape>;
 
+export type LegPrice = {
+  position: number;
+  origin: string;
+  destination: string;
+  pricePerTon: number;
+};
+
 export type LanePrice = {
   laneId: number;
   lineNo: number;
   origin: string;
   destination: string;
+  tons: number;
+  legs: LegPrice[];
   pricePerTon: number;
+  total: number;
+};
+
+export type PriceBreakdown = {
+  lanes: LanePrice[];
+  total: number;
 };
 
 export type PricingResult = {
@@ -22,5 +37,6 @@ export type PricingResult = {
   status: RfpStatusCode;
   request: EmailDraft;
   reply: PricingReply;
-  prices: LanePrice[];
+  prices: PriceBreakdown;
+  quoteDraft: EmailDraft;
 };
