@@ -133,13 +133,17 @@ rfps (routed)
   → generate mock Pricing reply; parse prices                             [LLM]
   → HUMAN: review parsed prices (flag missing lanes / anomalies)
 rfps (priced)
-  → draft quote email                                                     [LLM]
-  → HUMAN: edit/approve, then "Send" (mock outbox)
+  → draft quote email (template: route, services, price per leg, lane totals, grand total)  [code]
+  → HUMAN: edit the draft (Save draft), then "Send to customer"
 rfps (quote_sent)
-  → simulated customer reply (Accept / Reject buttons) → classify         [LLM]
-  → Accept: create kickoff meeting + log proposal → accepted
-  → Reject / counter: hand to human
+  → customer opens the quote in the portal and clicks Accept or Reject (optional comment)
+  → Accept → accepted; Reject → rejected (the reply is stored as an inbound customer message)
+  → later: create kickoff meeting on accept; hand rejections/counters to a human
 ```
+
+Status codes live in the `rfp_statuses` table (seeded by `server/db/migrations/0001_seed_rfp_statuses.sql` and `0002_add_needs_review_status.sql`) and in `RfpStatusCode` in `server/db/types.ts`.
+
+What each side sees: the admin sees the Pricing team exchange, the price breakdown and the editable draft. The customer only sees messages with `counterparty = 'customer'` (the sent quote and their own reply); prices and the unsent draft are stripped in `getMyRfp`.
 
 Every step writes an `agent_events` row (actor: system / llm / human; step; status; detail) for the orchestration panel. Steps waiting on a human are shown prominently.
 
@@ -229,9 +233,10 @@ Design notes:
 ### Still to design (proposed)
 | Table | Purpose |
 |---|---|
-| `messages` | every email in/out (pricing team, customer): direction, counterparty, subject, body, timestamp |
-| `lane_prices` | price per ton per lane, linked to the pricing message it came from |
-| `proposals` | the quote (versioned if the customer pushes back), status, total |
+| `messages` | **built.** Every email in/out (pricing team, customer): direction, counterparty, subject, body, timestamp |
+| `lane_prices` | **built.** Lane rate per ton (sum of its legs), linked to the pricing message it came from |
+| `leg_prices` | **built.** Price per ton for each leg (`lane_id`, `position`) of the route, linked to the pricing message |
+| `quotes` | **built.** One quote per RFP: editable subject/body draft, total price, `sent_message_id` once sent. The customer's decision is the RFP status. Versioning for counter-offers is still open |
 | `meetings` | kickoff meeting created on acceptance |
 | `agent_events` | step log feeding the orchestration panel |
 | `lanes.needs_review` / `lanes.decision` (columns) | flag uncertain extractions; store the human's trade-off choice (fastest / compliant_late / decline) |
@@ -245,7 +250,9 @@ There's no pricing data; that's intentional. To mock the Pricing team:
 2. The LLM (or a template) writes a casual email around those numbers.
 3. The app parses the email back into `lane_prices`.
 
-We know the true numbers, so the parser can be verified. Total = price/ton × tons.
+We know the true numbers, so the parser can be verified.
+
+As built: each leg gets its own price per ton (base rate per leg + per transit day + surcharge for the requested services, ±5% noise, rounded to $5). Lane rate = sum of its legs; lane total = lane rate × tons; quote total = sum of lane totals. The Pricing team reply must quote every leg price, lane rate, lane total and the grand total exactly (the validator rejects the LLM reply otherwise).
 
 ---
 
