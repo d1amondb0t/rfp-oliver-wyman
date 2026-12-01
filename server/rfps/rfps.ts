@@ -19,7 +19,7 @@ export async function createRfp(input: NewRfp): Promise<RfpIntakeResult> {
   assertReferencesExist(db, input);
   const received = saveReceivedRfp(db, input);
 
-  const outcome = await tryExtractServices(input.shipperEmail.text);
+  const outcome = await tryExtractServices(received.rfpId, input.shipperEmail.text);
   if (!outcome.ok) {
     setRfpStatus(db, received.rfpId, "needs_review");
     return extractionFailedResult(received.rfpId, outcome.reason);

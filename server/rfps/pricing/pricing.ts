@@ -20,7 +20,7 @@ export async function requestPricing(rfpId: number): Promise<PricingResult> {
 
   const request = buildPricingRequest(rfp, lanes);
   const prices = mockPriceBreakdown(lanes);
-  const reply = await generatePricingReply(request, prices);
+  const reply = await generatePricingReply(rfp.id, request, prices);
   const quoteDraft = buildQuoteDraft(rfp, prices);
   savePricingExchange(getDb(), rfp.id, { request, reply, prices, quoteDraft });
 
@@ -39,9 +39,10 @@ function priceableLanes(rfp: RfpDetail): LaneDetail[] {
   return routed;
 }
 
-function generatePricingReply(request: EmailDraft, prices: PriceBreakdown): Promise<PricingReply> {
+function generatePricingReply(rfpId: number, request: EmailDraft, prices: PriceBreakdown): Promise<PricingReply> {
   return requestStructuredJson({
     name: PRICING_REPLY_NAME,
+    log: { callType: "pricing_reply", rfpId },
     systemPrompt: PRICING_REPLY_SYSTEM_PROMPT,
     userMessage: buildReplyInstructions(request, prices),
     jsonSchema: PRICING_REPLY_JSON_SCHEMA,

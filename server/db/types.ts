@@ -19,6 +19,8 @@ export type MessageDirection = "outbound" | "inbound";
 
 export type MessageCounterparty = "pricing_team" | "customer";
 
+export type LlmCallType = "service_extraction" | "pricing_reply";
+
 export type LaneRequirement = {
   service: ServiceCode;
   evidence: string;

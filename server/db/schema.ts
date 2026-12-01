@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import type {
   LaneRequirement,
+  LlmCallType,
   MessageCounterparty,
   MessageDirection,
   RfpStatusCode,
@@ -205,4 +206,21 @@ export const quotes = sqliteTable(
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
   (t) => [check("quotes_total_positive", sql`${t.totalPrice} > 0`)],
+);
+
+export const llmCalls = sqliteTable(
+  "llm_calls",
+  {
+    id: integer("id").primaryKey(),
+    rfpId: integer("rfp_id")
+      .notNull()
+      .references(() => rfps.id),
+    callType: text("call_type").$type<LlmCallType>().notNull(),
+    systemPrompt: text("system_prompt").notNull(),
+    userPrompt: text("user_prompt").notNull(),
+    output: text("output"),
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (t) => [check("llm_calls_call_type", sql`${t.callType} IN ('service_extraction', 'pricing_reply')`)],
 );
